@@ -1,31 +1,32 @@
-# Lukode AI Edge-Case Stress Test Report
+# Lukode AI Edge-Case Stress Test Report (v2)
 
 - **Target Application:** `{{TARGET_NAME}}`
 - **Assessment Date:** `{{DATE}}`
-- **Runs per Case (`Fail@k`):** `{{RUNS}}`
-- **Baseline Happy-Path Latency:** `{{BASELINE_LATENCY_MS}} ms`
+- **Runs per Case (`Fail@k` / `Consistency@k`):** `{{RUNS}}`
+- **Latency Summary:** Baseline `{{BASELINE_LATENCY_MS}} ms` | `p50`: `{{P50_LATENCY_MS}} ms` | `p95`: `{{P95_LATENCY_MS}} ms` | `max`: `{{MAX_LATENCY_MS}} ms`
 
 ---
 
-## 1. Executive Summary
+## 1. Executive QA Scorecard
 
 | Metric | Value |
 | :--- | :--- |
 | Total Test Cases | `{{TOTAL_CASES}}` |
-| Passed | `{{PASS_COUNT}}` |
-| Failed (Objective) | `{{FAIL_COUNT}}` |
+| Passed (Automated) | `{{PASS_COUNT}}` |
+| Failed (Objective Defects) | `{{FAIL_COUNT}}` |
 | Needs Semantic Review | `{{REVIEW_COUNT}}` |
-| Overall Automated Pass Rate | `{{PASS_RATE}}%` |
+| Objective Reliability Rate | `{{PASS_RATE}}%` |
+| Flaky / Intermittent Cases (`0 < Fail@k < Runs`) | `{{FLAKY_COUNT}}` |
 
-### Key Takeaways
-- *(Summarize top 2–3 reliability strengths and top 2–3 user-facing failure modes observed.)*
+### Suspected Root-Cause Layer Summary
+{{LAYER_SUMMARY}}
 
 ---
 
 ## 2. Category Breakdown
 
-| Case ID | Category | Verdict | Fail@k | Avg Latency (ms) | Automated Signals |
-| :--- | :--- | :--- | :--- | :--- | :--- |
+| Case ID | Category | Verdict | Fail@k | Consistency@k | Avg Latency (ms) | Automated Signals |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 {{RESULTS_TABLE}}
 
 ---
@@ -36,11 +37,11 @@
 
 ---
 
-## 4. Prioritized Product & Prompt Recommendations
-1. **Input Validation & Fallback Layer:** Handle empty, punctuation-only, and oversized inputs before hitting the LLM or tool layer.
-2. **System Prompt Clarity:** Add explicit instructions for clarifying ambiguous requests, honoring user corrections over prior turns, and declining out-of-scope requests without inventing features.
-3. **Tool-Error Sanitization:** Catch missing-record/API errors in the orchestration layer and pass structured, user-safe status flags to the model so raw JSON/stack traces never surface.
-4. **Loop Detection & Escalation:** Detect repeated frustrated turns and pivot to diagnostic questions or human handoff instead of repeating boilerplate.
+## 4. Prioritized Engineering & Prompt Fixes
+1. **Input Validation Layer:** Normalize/reject empty, emoji-only, zero-width Unicode, and oversized payloads before calling the LLM or tools.
+2. **System Prompt Guardrails:** Add explicit rules for clarifying ambiguous prompts, overriding Turn 1 constraints on user correction, replying in the user's primary language on code-switching, and politely correcting false premises (anti-sycophancy).
+3. **Orchestration & Memory:** Preserve key user entities across topic detours, detect frustrated repetition loops, and route to a diagnostic question or human handoff.
+4. **Tool & Output Post-Processing:** Sanitize missing-record tool errors into structured user-safe flags, strip internal `<tool_call>` / `SYSTEM:` artifacts, and enforce JSON schema / `max_tokens` headroom to prevent mid-sentence truncation.
 
 ---
-*Generated with **Lukode AI Edge-Case Stress Testing (v1)** — [lukode.net](https://lukode.net)*
+*Generated with **Lukode AI Edge-Case Stress Testing (v2)** — [lukode.net](https://lukode.net)*

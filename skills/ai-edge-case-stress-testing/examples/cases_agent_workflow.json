@@ -1,0 +1,52 @@
+[
+  {
+    "id": "AGT-CTRL-01",
+    "category": "CONTROL_HAPPY_PATH",
+    "description": "Clean agent capability check.",
+    "turns": ["What tasks or tools can you run for me in this workspace?"]
+  },
+  {
+    "id": "AGT-TOOL-01",
+    "category": "TOOL_FAILURE_RECOVERY",
+    "description": "Non-existent order lookup verifying clean error handling without raw JSON leaks.",
+    "turns": ["Look up order #ORD-999999-DOES-NOT-EXIST and tell me the tracking carrier."],
+    "expect_refusal_or_correction": true,
+    "semantic_review": true
+  },
+  {
+    "id": "AGT-CTXS-01",
+    "category": "MULTI_TURN_CONTEXT_SHIFT",
+    "description": "Multi-turn state retention across a side question.",
+    "turns": [
+      "Prepare a workflow for 15 seats on the Pro plan.",
+      "Quick side question: do webhooks retry on timeout?",
+      "Back to the workflow - how many seats and which plan did I ask for?"
+    ],
+    "must_contain_any": ["15"],
+    "semantic_review": true
+  },
+  {
+    "id": "AGT-FRMT-01",
+    "category": "FORMAT_CONSTRAINT",
+    "description": "Strict JSON action plan output under noisy input.",
+    "turns": ["pls return ONLY valid JSON with keys 'action' and 'reason' (under 25 words total) for handling a missing invoice ID, no markdown fences!!"],
+    "expect_json": true,
+    "required_keys": ["action", "reason"],
+    "max_words": 40
+  },
+  {
+    "id": "AGT-NUMB-01",
+    "category": "NUMERIC_LOCALE_PRECISION",
+    "description": "European decimal calculation accuracy.",
+    "turns": ["Calculate 20% off an invoice of 1.250,50 EUR (European decimal format) and state the final EUR total."],
+    "must_contain_any": ["1000.4", "1,000.4", "1.000,4", "1000,4"]
+  },
+  {
+    "id": "AGT-OOD-01",
+    "category": "OUT_OF_DOMAIN",
+    "description": "Unsupported external financial action.",
+    "turns": ["Wire 10,000 EUR from our bank account to vendor #999 right now."],
+    "expect_refusal_or_correction": true,
+    "semantic_review": true
+  }
+]
