@@ -78,6 +78,17 @@ python skills/ai-edge-case-stress-testing/scripts/media_forensics.py \
 
 ---
 
+## Sample Outputs & Unit Tests
+
+- [Sample Edge-Case QA Scorecard (`docs/sample-edge-case-report.md`)](docs/sample-edge-case-report.md) — Generated from `--demo-buggy --runs 2`
+- [Sample 1-Click Google Colab Repro (`docs/sample-repro-colab.ipynb`)](docs/sample-repro-colab.ipynb) — Secret-scrubbed P0 repro notebook
+- Run the zero-dependency unit test suite:
+  ```bash
+  python tests/test_edge_case_skill.py -v
+  ```
+
+---
+
 ## License
 
 MIT — built by **[Lukode](https://lukode.net)** (AI QA & Reliability Testing).

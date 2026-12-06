@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+demo_results.json
+demo_report.md
+demo_repros/
+qa-results.json
+qa-report.md
+qa-repros/
+edge_files/
