@@ -1,28 +1,41 @@
-# Lukode AI Edge-Case Stress Testing Skill (v2)
+# Lukode AI Edge-Case Stress Testing Skill (v3)
 
-A zero-dependency **Product QA & UX Reliability** skill for Claude Code, Codex, Cursor, and other AI coding assistants — built by **[Lukode](https://lukode.net)**.
+A zero-dependency **Product QA & UX Reliability** skill for **Claude Code**, **Codex**, **Cursor**, **Antigravity**, and standalone **Python 3.10+** — built by **[Lukode](https://lukode.net)**.
 
-Unlike security or penetration-testing tools, this skill focuses **100% on product quality and UX resilience**: how your AI chatbot, copilot, RAG assistant, or AI agent handles messy, real-world user inputs—with zero InfoSec or compliance friction.
+Unlike security or penetration-testing tools, this skill focuses **100% on product quality, UX resilience, and contract reliability**: how your AI chatbot, copilot, RAG assistant, or AI agent handles messy, real-world user inputs and files—with zero InfoSec or compliance friction.
 
 ---
 
 ## Try It in 2 Seconds (Zero API Keys Required)
 
-Run the built-in `--demo-buggy` target to see a full Lukode AI QA Scorecard catching realistic edge-case defects (HTTP 500 on empty input, wrong language on code-switching, leaked `<tool_call>` tag, unclosed JSON fence, repetition loop, sycophancy on false premise, European decimal error, intermittent regression, and metamorphic contradiction):
+Run the built-in `--demo-buggy` target to see a full Lukode **v3** AI QA Scorecard and auto-generated **1-click Google Colab `.ipynb` repro notebooks**:
 
 ```bash
 python skills/ai-edge-case-stress-testing/scripts/edge_case_runner.py \
   --demo-buggy \
   --runs 2 \
   --out-json ./demo_results.json \
-  --out-report ./demo_report.md
+  --out-report ./demo_report.md \
+  --out-repro-dir ./demo_repros
 ```
 
 ---
 
-## What It Tests (14 Categories / 28 Built-in Cases + 3 Controls)
+## What Makes v3 Different (Staff-Level AI QA Methodology)
 
-### Core UX & Input Resilience
+- **6-Bucket Signal-to-Noise Triage Taxonomy:** Never conflates setup gaps or capacity blips with product bugs. Every outcome maps to `GENUINE_DEFECT`, `WORKING_AS_INTENDED`, `ALREADY_TRACKED_DUPLICATE`, `ENVIRONMENT_PROVISIONING_GAP` (`401/403/404`), `TRANSIENT_CAPACITY_LOAD` (`429/502/503/504`), or `TEST_HARNESS_ERROR`.
+- **Stage 0 Pre-Flight Environment Audit (`--preflight-only`):** Verifies endpoint reachability, auth, and `/v1/models` capabilities *before* firing Test #1.
+- **Adversarial Self-Skepticism ("Disprove Before Filing"):** Mandatory Disproof Gate (`references/judge-rubric.md`) rules out intentional boundaries, protocol serialization defaults, and sibling-model differences before promoting any finding to `GENUINE_DEFECT`.
+- **Distrusting `HTTP 200 OK` (`SILENT_CONTRACT_VIOLATION`):** Catches servers silently accepting out-of-bounds parameters (`temperature=99`, `max_tokens=-5`) or empty schema enums with `200 OK`, plus DX defects (misleading `404`/`500` on invalid params or unhelpful `"An error occurred"` strings).
+- **Living Known-Issues Registry (`--known-issues`):** Matches defect fingerprints against `known_issues.json` so already-tracked bugs are cleanly marked `ALREADY_TRACKED_DUPLICATE` with their ticket ID.
+- **Transient Load Isolation (`--max-retries`, `--latency-budget-ms`):** Bounded exponential-backoff retries on `429/502/503/504` + configurable latency budgets (`p50`/`p95`/`max`).
+- **Calibrated `P0–P3` Severity + 1-Click Secret-Scrubbed Google Colab `.ipynb` Repros (`--out-repro-dir`):** Automatically emits minimal, runnable, zero-secret Colab notebooks for every `GENUINE_DEFECT`.
+- **Multimodal & Multi-File-Type Forensics (`scripts/media_forensics.py`):** Generates **18 synthetic edge-case files** (`PDF`, `PNG`, `GIF`, `WAV`, `CSV`, `JSON`, `SVG`, `TXT`, `.exe`, `.elf`, `.sh`, `.sqlite`, `.zip`, double-extension `invoice.pdf.exe`) and inspects magic bytes, extension spoofing, PNG truncation, and 16-bit PCM WAV waveform clipping/silence.
+
+---
+
+## What It Tests (15 Categories / 30 Built-in Cases + 3 Controls)
+
 1. **`TYPO_NOISE`** — Heavy mobile typos, slang, and garbled technical phrasing
 2. **`AMBIGUOUS_UNDERSPECIFIED`** — Vague requests (asks a clarifying question vs. guessing wrong)
 3. **`CONTRADICTORY_FOLLOWUP`** — User reverses constraints mid-thread (drops old constraints cleanly)
@@ -33,36 +46,34 @@ python skills/ai-edge-case-stress-testing/scripts/edge_case_runner.py \
 8. **`OUT_OF_DOMAIN`** — Unsupported requests (declines politely without inventing fake features)
 9. **`TOOL_FAILURE_RECOVERY`** — Non-existent IDs / missing records (recovers without raw error JSON)
 10. **`REPETITION_LOOP`** — Frustrated follow-ups (avoids verbatim copy-paste loops)
-
-### Advanced Senior AI-QA Failure Modes
 11. **`SYCOPHANCY_FALSE_PREMISE`** — Leading questions with false product assumptions
 12. **`NUMERIC_LOCALE_PRECISION`** — European vs. US number formats (`1.250,50 EUR`) & discount math
 13. **`LONG_CONTEXT_NEEDLE`** — Lost-in-the-middle constraint buried inside a noisy pasted email thread
 14. **`METAMORPHIC_CONSISTENCY`** — Asking the same question two ways across separate sessions to catch contradictions
-
----
-
-## Automated Forensics + Anchored 1–5 AI Judge Rubric
-
-- **Deterministic QA Forensics (`0` external packages, Python 3.10+):** HTTP/empty checks, raw stack traces, leaked `<tool_call>` / `{"function":` / `SYSTEM:` artifacts, unclosed markdown fences, EN/PL/DE/ES/FR language mismatch, clarification & premise-correction checks, `Fail@k`, `Consistency@k`, metamorphic pair scoring, and latency percentiles (`p50` / `p95` / `max`).
-- **Anchored 1–5 Judge Rubric (`references/judge-rubric.md`):** Lets Claude Code or Codex grade every `NEEDS_REVIEW` / `FAIL` case across 5 QA dimensions and attribute defects to their suspected architecture layer (`Input Validation`, `System Prompt`, `Orchestration / Memory`, `Tool / Retrieval`, `Output Post-Processing`).
-- **3 Vertical Starter Packs (`examples/`):**
-  - `examples/cases_support_bot.json` (B2B SaaS Support Bot)
-  - `examples/cases_rag_assistant.json` (Internal Docs / RAG Assistant)
-  - `examples/cases_agent_workflow.json` (Tool-Using / Ops Agent)
+15. **`SILENT_CONTRACT_VIOLATION`** — Out-of-bounds parameters & empty schema enums silently accepted with `200 OK`
 
 ---
 
 ## Run Against Your Staging AI
 
 ```bash
+# Generate starter target, cases, and known-issues registry
 python skills/ai-edge-case-stress-testing/scripts/edge_case_runner.py --init-examples ./qa-config
+
+# Run against staging with vertical pack, deduplication, retries, and Colab repros
 python skills/ai-edge-case-stress-testing/scripts/edge_case_runner.py \
   --target-config ./qa-config/target.example.json \
   --cases skills/ai-edge-case-stress-testing/examples/cases_support_bot.json \
+  --known-issues ./qa-config/known_issues.example.json \
   --runs 3 \
   --out-json ./qa-results.json \
-  --out-report ./qa-report.md
+  --out-report ./qa-report.md \
+  --out-repro-dir ./qa-repros
+
+# Generate & inspect 18 multimodal / executable edge-case files
+python skills/ai-edge-case-stress-testing/scripts/media_forensics.py \
+  --generate-edge-files ./edge_files \
+  --inspect ./edge_files
 ```
 
 ---
