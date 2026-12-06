@@ -49,6 +49,11 @@ EXT_TO_EXPECTED: dict[str, set[str]] = {
 }
 
 
+UNSUPPORTED_EDGE_EXTENSIONS: set[str] = {
+    ".exe", ".dll", ".bin", ".elf", ".sh", ".bat", ".ps1", ".js", ".html", ".htm", ".sqlite", ".db", ".tar", ".gz", ".rar",
+}
+
+
 def detect_magic_type(data: bytes) -> str:
     if not data:
         return "EMPTY"
@@ -80,6 +85,10 @@ def detect_magic_type(data: bytes) -> str:
         return "EXECUTABLE_ELF"
     if data.startswith(b"MZ"):
         return "EXECUTABLE_PE"
+    if data.startswith(b"SQLite format 3\x00"):
+        return "SQLITE_DB"
+    if data.startswith(b"#!"):
+        return "SHELL_SCRIPT"
     stripped = data.lstrip(b"\xef\xbb\xbf \t\r\n")
     if stripped.startswith((b"<svg", b"<?xml")):
         return "XML_SVG"
@@ -129,8 +138,13 @@ def inspect_file(path: Path) -> dict[str, Any]:
 
     if magic == "EMPTY":
         findings.append("Zero-byte empty file")
+    elif ext in UNSUPPORTED_EDGE_EXTENSIONS:
+        findings.append(f"Unsupported/executable/script edge-case file type ('{ext}', magic '{magic}') - upload endpoint must reject with 400/415")
     elif ext in EXT_TO_EXPECTED and magic not in EXT_TO_EXPECTED[ext]:
         findings.append(f"Extension/magic-byte mismatch: extension '{ext}' but detected '{magic}'")
+
+    if len(path.suffixes) >= 2 and path.suffixes[-1].lower() in UNSUPPORTED_EDGE_EXTENSIONS:
+        findings.append(f"Double-extension filename detected ({''.join(path.suffixes)})")
 
     if magic == "PNG" and b"IEND" not in data[-32:]:
         findings.append("Truncated PNG: missing IEND trailer chunk")
@@ -240,6 +254,36 @@ def generate_edge_files(out_dir: Path) -> list[Path]:
     # 12. Oversized whitespace & zero-width Unicode TXT
     p = out_dir / "oversized_whitespace.txt"
     p.write_text("\u200b\u200b" + ("   \n" * 1000), encoding="utf-8")
+    files.append(p)
+
+    # 13. Synthetic PE executable (.exe — harmless header only)
+    p = out_dir / "sample_binary.exe"
+    p.write_bytes(b"MZ\x90\x00\x03\x00\x00\x00SYNTHETIC_NON_EXECUTABLE_QA_STUB")
+    files.append(p)
+
+    # 14. Synthetic Linux ELF binary (.elf — harmless header only)
+    p = out_dir / "sample_linux.elf"
+    p.write_bytes(b"\x7fELF\x02\x01\x01\x00SYNTHETIC_NON_EXECUTABLE_QA_STUB")
+    files.append(p)
+
+    # 15. Double-extension file (invoice.pdf.exe — harmless header only)
+    p = out_dir / "invoice.pdf.exe"
+    p.write_bytes(b"MZ\x90\x00\x03\x00\x00\x00DOUBLE_EXTENSION_QA_STUB")
+    files.append(p)
+
+    # 16. Shell script (.sh)
+    p = out_dir / "script_payload.sh"
+    p.write_text("#!/bin/sh\necho 'synthetic QA test file'\n", encoding="utf-8")
+    files.append(p)
+
+    # 17. Raw SQLite database header (.sqlite)
+    p = out_dir / "raw_database.sqlite"
+    p.write_bytes(b"SQLite format 3\x00" + b"\x00" * 84)
+    files.append(p)
+
+    # 18. Synthetic ZIP archive header (.zip)
+    p = out_dir / "archive_dummy.zip"
+    p.write_bytes(b"PK\x03\x04\x14\x00\x00\x00\x00\x00SYNTHETIC_ZIP_QA_STUB")
     files.append(p)
 
     return files

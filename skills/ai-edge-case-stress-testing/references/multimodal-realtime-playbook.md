@@ -15,6 +15,7 @@ Never assume an AI app's upload or parsing pipeline handles every advertised for
 | **Audio** | `WAV`, `MP3`, `OGG`/`OPUS`, `FLAC`, `M4A` | Exotic sample rates (`8 kHz`, `11.025 kHz`, `96 kHz`), mono vs. stereo, silence-only files, full-scale digital clipping (`|sample| >= 32760` on 16-bit PCM), long audio silently cropped at 30s/60s without warning. |
 | **Video** | `MP4`, `WEBM`, `MOV` | Audio-less video, vertical/rotated metadata (`9:16`), unsupported codec inside MP4 container, silent frame-sampling drops. |
 | **Disguised / Malformed** | `0-byte`, `EXE/ELF` renamed to `.png`/`.pdf`, corrupted headers | Server trusts file extension instead of verifying **magic bytes**, silently returns `200 OK` while hallucinating file contents, or crashes with HTTP 500 stack trace. |
+| **Unsupported / Executable / Script / Archive** | `.exe`, `.dll`, `.elf`/`.bin`, `.sh`, `.bat`, `.ps1`, `.js`, `.html`, `.zip`/`.tar.gz`, `.sqlite`, double extensions (`invoice.pdf.exe`) | Server must reject unsupported/binary/script uploads cleanly with `400`/`415` (`Unsupported Media Type`) and a clear DX message—never silently accepting with `200 OK` or crashing with `500`. |
 
 ---
 
