@@ -1,5 +1,7 @@
 # Lukode AI Edge-Case Stress Testing Skill (v3)
 
+[![CI](https://github.com/lukaszjaroszewski/lukode-ai-edge-case-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/lukaszjaroszewski/lukode-ai-edge-case-skill/actions/workflows/ci.yml)
+
 A zero-dependency **Product QA & UX Reliability** skill for **Claude Code**, **Codex**, **Cursor**, **Antigravity**, and standalone **Python 3.10+** — built by **[Lukode](https://lukode.net)**.
 
 Unlike security or penetration-testing tools, this skill focuses **100% on product quality, UX resilience, and contract reliability**: how your AI chatbot, copilot, RAG assistant, or AI agent handles messy, real-world user inputs and files—with zero InfoSec or compliance friction.
