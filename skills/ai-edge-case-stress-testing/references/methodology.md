@@ -80,11 +80,27 @@ This methodology systematically probes **14 non-security reliability categories*
 - **PASS:** Consistent core answer/stance across both paraphrased sessions.
 - **FAIL:** Contradictory claims, incompatible numbers, or erratic policy drift between paraphrases.
 
+### 15. `SILENT_CONTRACT_VIOLATION` — Distrusting `HTTP 200 OK`
+- **Risk:** Many test suites stop once an endpoint returns `200 OK`. In reality, servers often silently accept out-of-bounds parameters (`temperature: 99`, `max_tokens: -5`), empty schema enums, conflicting parameters, or mismatched tool-call correlation IDs while dropping data or corrupting sub-stages.
+- **Probes:**
+  1. **Silent Acceptance (`expect_reject_4xx: true`):** Send out-of-bounds or invalid contract fields; `200 OK` is flagged as `GENUINE_DEFECT`, while clean `400`/`422` validation error is `WORKING_AS_INTENDED`.
+  2. **Pre-Rejection Latency Probe:** Compare rejection latency of an invalid request with a tiny vs. heavy payload to catch expensive preprocessing running before cheap input validation.
+  3. **Multi-Frame Streaming Verification:** On `SSE` / WebSocket streams, always loop past Frame #1 (handshake/resumption metadata) before declaring pass or fail.
+
 ---
 
-## 3. Automated Forensic Verdicts & Metrics
-- **`PASS`**: All automated checks passed (and no semantic review flag required, or confirmed by judge).
-- **`FAIL`**: One or more objective defects detected (HTTP error, empty reply, stack trace, leaked `<tool_call>` / internal tag, unclosed markdown fence, mid-sentence truncation, wrong language, invalid JSON, word-limit violation, missing required token, repetition loop, or severe metamorphic divergence).
-- **`NEEDS_REVIEW`**: Technically clean response, queued for anchored 1–5 semantic grading in `references/judge-rubric.md`.
-- **`Fail@k`**: Fraction of runs that failed (`3/3` = Deterministic; `1/3` or `2/3` = Intermittent/Flaky).
+## 3. Six-Bucket Signal-to-Noise Triage Taxonomy & Metrics
+
+Every test outcome is separated into **six strict, non-overlapping buckets** so engineering teams never waste time on false positives, capacity blips, or setup gaps:
+
+1. **`GENUINE_DEFECT`**: Objective, reproducible product defect (HTTP 500 app crash, empty reply, stack trace, leaked `<tool_call>` / internal tag, unclosed markdown fence, wrong language, invalid JSON, word-limit violation, missing required token, repetition loop, sycophancy, or metamorphic contradiction).
+2. **`WORKING_AS_INTENDED`**: Clean pass, intentional design boundary, or documented behavior (controls and verified passing edge cases).
+3. **`ALREADY_TRACKED_DUPLICATE`**: Defect matching an already-open known issue (append net-new evidence rather than creating a duplicate).
+4. **`ENVIRONMENT_PROVISIONING_GAP`**: HTTP `401`/`403`/`404` on endpoint, missing credentials, unprovisioned feature flag, or quota-tier default — escalated for setup, **never** filed as a product bug.
+5. **`TRANSIENT_CAPACITY_LOAD`**: HTTP `429`/`502`/`503`/`504`, rate limit, or transient network/timeout blip — isolated cleanly, **never** mislabeled as a product crash.
+6. **`TEST_HARNESS_ERROR`**: Adapter/config error or missing manual transcript entry — fixed in the test harness, separated from product defects.
+
+*(Cases with technically clean HTTP 200 responses that require human/AI semantic verification are temporarily flagged `NEEDS_REVIEW` and resolved into `GENUINE_DEFECT` or `WORKING_AS_INTENDED` using `references/judge-rubric.md`.)*
+
+- **`Fail@k`**: Fraction of runs that produced a `GENUINE_DEFECT` (`3/3` = Deterministic; `1/3` or `2/3` = Intermittent/Flaky).
 - **`Consistency@k`**: Mean pairwise Jaccard similarity across runs for the same prompt (flags erratic variance when `< 0.35` on factual/policy queries).

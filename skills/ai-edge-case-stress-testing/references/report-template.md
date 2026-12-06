@@ -2,6 +2,7 @@
 
 - **Target Application:** `{{TARGET_NAME}}`
 - **Assessment Date:** `{{DATE}}`
+- **Pre-Flight Audit:** `{{PREFLIGHT_STATUS}}`
 - **Runs per Case (`Fail@k` / `Consistency@k`):** `{{RUNS}}`
 - **Latency Summary:** Baseline `{{BASELINE_LATENCY_MS}} ms` | `p50`: `{{P50_LATENCY_MS}} ms` | `p95`: `{{P95_LATENCY_MS}} ms` | `max`: `{{MAX_LATENCY_MS}} ms`
 
@@ -12,10 +13,14 @@
 | Metric | Value |
 | :--- | :--- |
 | Total Test Cases | `{{TOTAL_CASES}}` |
-| Passed (Automated) | `{{PASS_COUNT}}` |
-| Failed (Objective Defects) | `{{FAIL_COUNT}}` |
-| Needs Semantic Review | `{{REVIEW_COUNT}}` |
-| Objective Reliability Rate | `{{PASS_RATE}}%` |
+| `GENUINE_DEFECT` (Reproducible Product Bugs) | `{{FAIL_COUNT}}` |
+| `WORKING_AS_INTENDED` (Automated Pass) | `{{PASS_COUNT}}` |
+| `ALREADY_TRACKED_DUPLICATE` | `{{DUPLICATE_COUNT}}` |
+| `ENVIRONMENT_PROVISIONING_GAP` | `{{PROVISIONING_COUNT}}` |
+| `TRANSIENT_CAPACITY_LOAD` | `{{TRANSIENT_COUNT}}` |
+| `TEST_HARNESS_ERROR` | `{{HARNESS_ERROR_COUNT}}` |
+| Pending Semantic Review (`NEEDS_REVIEW`) | `{{REVIEW_COUNT}}` |
+| Objective Reliability Rate (Excl. Provisioning/Transient/Harness) | `{{PASS_RATE}}%` |
 | Flaky / Intermittent Cases (`0 < Fail@k < Runs`) | `{{FLAKY_COUNT}}` |
 
 ### Suspected Root-Cause Layer Summary
@@ -25,7 +30,7 @@
 
 ## 2. Category Breakdown
 
-| Case ID | Category | Verdict | Fail@k | Consistency@k | Avg Latency (ms) | Automated Signals |
+| Case ID | Category | Triage Bucket | Fail@k | Consistency@k | Avg Latency (ms) | Automated Signals |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 {{RESULTS_TABLE}}
 
